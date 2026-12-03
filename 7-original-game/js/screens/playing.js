@@ -10,6 +10,8 @@ const PLAYER_SPEED = 4;
 
 /** 自機 (x, y は画像の中心の座標) */
 let player = { x: 0, y: 0 };
+const itemX = 0;
+const itemY = 0;
 
 /**
  * 自機の初期化
@@ -84,3 +86,5 @@ function drawPlaying() {
   textSize(16);
   text('矢印キー: 移動 / X: 終了', 16, 48);
 }
+
+// アイテムのスポーン管理
