@@ -10,8 +10,8 @@ const PLAYER_SPEED = 4;
 
 /** 自機 (x, y は画像の中心の座標) */
 let player = { x: 0, y: 0 };
-const itemX = 0;
-const itemY = 0;
+let items = [{}, {}, {}, {}, {}];
+let rareitems = [{}, {}];
 
 /**
  * 自機の初期化
@@ -21,6 +21,42 @@ const itemY = 0;
 function resetPlayer() {
   player.x = CANVAS_W / 2;
   player.y = CANVAS_H / 2;
+}
+// 通常アイテム
+function resetItems() {
+  for (let i = 0; i < items.length; i++) {
+    items[i].x = random(50, width - 50);
+    items[i].y = random(50, height - 50);
+  }
+}
+
+function drawItems() {
+  for (let i = 0; i < items.length; i++) {
+    image(images.crystal, items[i].x, items[i].y, 64, 64);
+  }
+}
+
+// レアアイテム
+
+function resetrareItems() {
+  for (let j = 0; j < rareitems.length; j++) {
+    rareitems[j].x = random(50, width - 50);
+    rareitems[j].y = random(50, height - 50);
+  }
+}
+
+function drawrareItems() {
+  for (let j = 0; j < rareitems.length; j++) {
+    image(images.rarecrystal, rareitems[j].x, rareitems[j].y, 64, 64);
+  }
+}
+
+// 当たり判定
+/*function isHitPlayer(items) {
+  const distanceX = player.x - items.x;
+  const distanceY = player.y - items.y;
+  // アイテムのサイズを考慮して、プレイヤーとの距離が十分に近ければ当たりとする
+  return Math.sqrt(Math.pow(distanceX, 2) + Math.pow(distanceY, 2)) < 22 + (items.size / 2);
 }
 
 /**
@@ -72,11 +108,14 @@ function drawPlaying() {
   // 背景
   image(images.playingBg, 0, 0, CANVAS_W, CANVAS_H);
 
+  drawItems();
+  drawrareItems();
+
   // キャラクター
   // (中心の座標 (player.x, player.y) から、画像を描く左上の座標を計算する)
   const x = player.x - images.player.width / 2;
   const y = player.y - images.player.height / 2;
-  image(images.player, x, y);
+  image(images.player2, x, y, 128, 128);
 
   // テキスト UI
   fill(40, 40, 40);

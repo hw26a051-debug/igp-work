@@ -76,6 +76,8 @@ function goToTitle() {
 function startGame() {
   gameData.score = 0;
   resetPlayer();
+  resetItems();
+  resetrareItems();
   gameData.gameState = STATE.PLAYING;
 }
 
