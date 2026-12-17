@@ -10,8 +10,9 @@ const PLAYER_SPEED = 4;
 
 /** 自機 (x, y は画像の中心の座標) */
 let player = { x: 0, y: 0 };
-let items = [{}, {}, {}, {}, {}];
-let rareitems = [{}, {}];
+let items = Array.from({ length: 5 }, () => ({ x: 0, y: 0, sizeX: 64, sizeY: 80 }));
+//let items = [{}, {}, {}, {}, {}];
+let rareitems = Array.from({ length: 2 }, () => ({ x: 0, y: 0, sizeX: 64, sizeY: 80 }));
 
 /**
  * 自機の初期化
@@ -23,45 +24,60 @@ function resetPlayer() {
   player.y = CANVAS_H / 2;
 }
 // 通常アイテム
-function resetItems() {
-  for (let i = 0; i < items.length; i++) {
-    items[i].x = random(50, width - 50);
-    items[i].y = random(50, height - 50);
-  }
+function resetItems(items) {
+  items.x = random(50, width - 50);
+  items.y = random(50, height - 50);
+}
+
+for (let i = 0; i < items.length; i++) {
+  resetItems(items[i])
 }
 
 function drawItems() {
   for (let i = 0; i < items.length; i++) {
-    image(images.crystal, items[i].x, items[i].y, 64, 64);
+    image(images.crystal, items[i].x, items[i].y, items.sizeX, items.sizeY);
+  }
+  for (let i = 0; i < items.length; i++) {
+    if (isHitPlayer(player.x, player.y, items[i].x, items[i].y)) {
+      gameData.score++;
+      resetItems([i])
+    }
   }
 }
 
 // レアアイテム
-
-function resetrareItems() {
-  for (let j = 0; j < rareitems.length; j++) {
-    rareitems[j].x = random(50, width - 50);
-    rareitems[j].y = random(50, height - 50);
-  }
+function resetrareItems(rareitems) {
+  rareitems.x = random(50, width - 50);
+  rareitems.y = random(50, height - 50);
 }
 
 function drawrareItems() {
-  for (let j = 0; j < rareitems.length; j++) {
-    image(images.rarecrystal, rareitems[j].x, rareitems[j].y, 64, 64);
+  for (let i = 0; i < rareitems.length; i++) {
+    image(images.rarecrystal, rareitems[i].x, rareitems[i].y, items.sizeX, items.sizeY);
+  }
+  for (let i = 0; i < rareitems.length; i++) {
+    if (isHitPlayer(player.x, player.y, rareitems[i].x, rareitems[i].y)) {
+      gameData.score++;
+      resetrareItems(rareitems[i])
+    }
   }
 }
 
 // 当たり判定
-/*function isHitPlayer(items) {
-  const distanceX = player.x - items.x;
-  const distanceY = player.y - items.y;
+function isHitPlayer(px, py, ix, iy) {
+  const distanceX = px - ix;
+  const distanceY = py - iy;
   // アイテムのサイズを考慮して、プレイヤーとの距離が十分に近ければ当たりとする
-  return Math.sqrt(Math.pow(distanceX, 2) + Math.pow(distanceY, 2)) < 22 + (items.size / 2);
+  return Math.sqrt(Math.pow(distanceX, 2) + Math.pow(distanceY, 2)) < items.sizeX;
 }
 
-/**
- * プレイ画面の更新
- */
+for (let i = 0; i < items.length; i++) {
+  if (isHitPlayer(player.x, player.y, items[i].x, items[i].y)) {
+    gameData.score++;
+  }
+}
+
+// プレイ画面の更新
 function updatePlaying() {
   // 矢印キーで自機を動かす
   if (isKeyDown('ArrowLeft')) {
@@ -92,7 +108,9 @@ function updatePlaying() {
   }
 
   // スコアを増やす (仮)
-  gameData.score++;
+  /*if (isHitPlayer(items)) {
+    gameData.score++;
+  }*/
 
   // X キーでゲーム終了 (仮)
   // (本来は「やられた」「クリアした」などの条件にする)
