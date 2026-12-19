@@ -79,6 +79,9 @@ function startGame() {
   resetItems();
   resetrareItems();
   gameData.gameState = STATE.PLAYING;
+  //for (let i = 0; i < items.length; i++) {
+  //  resetItems(items[i])
+  //}
 }
 
 /**
