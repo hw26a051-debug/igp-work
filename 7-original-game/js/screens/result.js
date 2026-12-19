@@ -25,7 +25,7 @@ function drawResultScreen() {
   strokeWeight(3);
   textAlign(CENTER, CENTER);
   textSize(48);
-  text('SCORE: ' + gameData.score, CANVAS_W / 2, 200);
+  text('SCORE: ' + allscore, CANVAS_W / 2, 200);
   pop();  // 色などの設定を復元
 
   // ガイドメッセージ

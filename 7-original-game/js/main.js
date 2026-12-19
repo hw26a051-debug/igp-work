@@ -78,6 +78,7 @@ function startGame() {
   resetPlayer();
   resetItems();
   resetrareItems();
+  resetbase();
   gameData.gameState = STATE.PLAYING;
   //for (let i = 0; i < items.length; i++) {
   //  resetItems(items[i])
@@ -88,5 +89,6 @@ function startGame() {
  * 状態遷移: リザルト画面へ
  */
 function goToResult() {
+
   gameData.gameState = STATE.RESULT;
 }

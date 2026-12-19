@@ -24,5 +24,6 @@ function loadImages() {
   images.player2 = loadImage('assets/images/space_kasei_tansa.png')
   images.crystal = loadImage('assets/images/kouseki_daiza5_blue.png')
   images.rarecrystal = loadImage('assets/images/kouseki_daiza1_red.png')
+  images.base = loadImage('assets/images/space_denpa_bouenkyou.png')
 
 }

@@ -10,13 +10,16 @@ const PLAYER_SPEED = 4;
 
 /** 自機 (x, y は画像の中心の座標) */
 let player = { x: 0, y: 0 };
-//let items = Array.from({ length: 5 }, () => ({ x: 0, y: 0, sizeX: 64, sizeY: 80 }));
-let items = [{ x: 0, y: 0, sizeX: 64, sizeY: 80 },
-{ x: 0, y: 0, sizeX: 64, sizeY: 80 },
-{ x: 0, y: 0, sizeX: 64, sizeY: 80 },
-{ x: 0, y: 0, sizeX: 64, sizeY: 80 },
-{ x: 0, y: 0, sizeX: 64, sizeY: 80 }];
+
+//アイテム
+let items = Array.from({ length: 5 }, () => ({ x: 0, y: 0, sizeX: 64, sizeY: 80 }));
 let rareitems = Array.from({ length: 2 }, () => ({ x: 0, y: 0, sizeX: 64, sizeY: 80 }));
+
+//回収場所
+let base = { x: 0, y: 0 };
+
+let capacity = 0;
+let allscore = 0;
 
 /**
  * 自機の初期化
@@ -27,6 +30,13 @@ function resetPlayer() {
   player.x = CANVAS_W / 2;
   player.y = CANVAS_H / 2;
 }
+
+// 回収場所の初期化
+function resetbase() {
+  base.x = 300;
+  base.y = 10;
+}
+
 // 通常アイテム
 function resetItems() {
   for (let i = 0; i < items.length; i++) {
@@ -36,7 +46,7 @@ function resetItems() {
 
 function resetItem(item) {
   item.x = random(50, width - 50);
-  item.y = random(50, height - 50);
+  item.y = random(120, height - 50);
 }
 
 function drawItems() {
@@ -45,7 +55,10 @@ function drawItems() {
   }
   for (let i = 0; i < items.length; i++) {
     if (isHitPlayer(player.x, player.y, items[i].x, items[i].y, items[i].sizeX)) {
-      gameData.score++;
+      if (capacity < 10) {
+        gameData.score++;
+        capacity++;
+      }
       resetItem(items[i])
     }
   }
@@ -60,7 +73,7 @@ function resetrareItems() {
 
 function resetrareItem(rareitem) {
   rareitem.x = random(50, width - 50);
-  rareitem.y = random(50, height - 50);
+  rareitem.y = random(120, height - 50);
 }
 
 function drawrareItems() {
@@ -69,9 +82,25 @@ function drawrareItems() {
   }
   for (let i = 0; i < rareitems.length; i++) {
     if (isHitPlayer(player.x, player.y, rareitems[i].x, rareitems[i].y, items[i].sizeX)) {
-      gameData.score++;
+      if (capacity < 10) {
+        gameData.score = gameData.score + 3;
+        capacity++;
+      }
       resetrareItem(rareitems[i])
     }
+  }
+}
+
+//回収
+function drawbase() {
+  image(images.base, base.x, base.y, 128, 128);
+  if (isHitPlayer(player.x, player.y, base.x + 64, base.y + 64, 100)) {
+    allscore = allscore + gameData.score;
+    gameData.score = 0;
+    capacity = 0;
+    fill(200, 40, 40);
+    textSize(30);
+    text('回収！', 440, 58);
   }
 }
 
@@ -112,10 +141,25 @@ function updatePlaying() {
   } else if (player.y > CANVAS_H - halfHeight) {
     player.y = CANVAS_H - halfHeight;
   }
+  // カウントダウン
+  let sec = 0;
+  let sec2 = 0;
+  let min = 0;
 
+  fill(40, 40, 40);
+  textSize(24);
+
+  const FRAMES_PER_SECOND = 60;  // この課題では 1 秒間は 60 フレームと仮定する
+  sec = Math.floor(frameCount / FRAMES_PER_SECOND);
+  sec2 = sec % FRAMES_PER_SECOND;
+  sec3 = 30 - sec2;
   // X キーでゲーム終了 (仮)
   // (本来は「やられた」「クリアした」などの条件にする)
   if (wasKeyPressed('x')) {
+    goToResult();
+  }
+
+  if (sec3 <= -2) {
     goToResult();
   }
 }
@@ -129,6 +173,7 @@ function drawPlaying() {
 
   drawItems();
   drawrareItems();
+  drawbase();
 
   // キャラクター
   // (中心の座標 (player.x, player.y) から、画像を描く左上の座標を計算する)
@@ -140,16 +185,36 @@ function drawPlaying() {
   fill(40, 40, 40);
   textAlign(LEFT, TOP);
   textSize(24);
-  text('SCORE: ' + gameData.score, 16, 16);
+  text('SCORE: ' + allscore, 16, 48);
+  textSize(24);
+  text('CAPACITY: ' + capacity, 16, 80);
   textSize(16);
-  text('矢印キー: 移動 / X: 終了', 16, 48);
+  text('矢印キー: 移動 / X: 終了', 16, 128);
   // 容量表示
-  if (gameData.score > 20) {
+  if (capacity >= 10) {
     fill(200, 40, 40);
     textAlign(LEFT, TOP);
     textSize(30);
-    text('満タン！', 16, 60);
+    text('満タン！', 16, 150);
+  }
+
+  let sec = 0;
+  let sec2 = 0;
+  let min = 0;
+
+  fill(40, 40, 40);
+  textSize(24);
+
+  const FRAMES_PER_SECOND = 60;  // この課題では 1 秒間は 60 フレームと仮定する
+  sec = Math.floor(frameCount / FRAMES_PER_SECOND);
+  sec2 = sec % FRAMES_PER_SECOND;
+  sec3 = 30 - sec2;
+
+  text('残り時間 ' + sec3 + '秒', 16, 16);
+
+  if (sec3 <= 0) {
+    fill(200, 40, 40);
+    textSize(120);
+    text('終了！', 240, 150);
   }
 }
-
-// アイテムのスポーン管理
